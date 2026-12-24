@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Atendimento</title>
+  <style>
+    :root {
+      --cardinal: #c8102e;
+      --cardinal-dark: #760d20;
+      --cardinal-glow: rgba(230, 18, 55, .55);
+      --white: #f7f3f4;
+      --muted: #c9bfc2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: var(--white);
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(200,16,46,.20), transparent 34%),
+        radial-gradient(ellipse at 88% 78%, rgba(200,16,46,.15), transparent 32%),
+        #050505;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -40%;
+      pointer-events: none;
+      z-index: 0;
+      background: conic-gradient(from 0deg,
+        transparent 0 28%, rgba(200,16,46,.08) 33%,
+        transparent 39% 62%, rgba(255,35,70,.07) 68%,
+        transparent 74% 100%);
+      animation: redShimmer 18s linear infinite;
+    }
+
+    @keyframes redShimmer {
+      to { transform: rotate(360deg); }
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 22px 18px;
+      background: linear-gradient(100deg, #050505, #5d091a 48%, #050505);
+      border-bottom: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 5px 28px rgba(200,16,46,.28);
+    }
+
+    header h1 {
+      margin: 0;
+      color: #fff;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-shadow: 0 0 12px rgba(255,255,255,.35), 0 0 22px var(--cardinal-glow);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      padding: 26px;
+      background: transparent;
+    }
+
+    .sidebar {
+      width: min(100%, 760px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .button-group {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: 18px;
+      min-height: 150px;
+      padding: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 15px;
+      background:
+        linear-gradient(135deg, rgba(34,30,32,.97), rgba(10,10,11,.97) 58%, rgba(73,8,23,.78));
+      box-shadow:
+        0 12px 28px rgba(0,0,0,.55),
+        inset 0 1px 0 rgba(255,255,255,.08),
+        0 0 18px rgba(200,16,46,.10);
+      isolation: isolate;
+    }
+
+    .button-group::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, #ff526d, var(--cardinal), #5d0719);
+      box-shadow: 0 0 18px var(--cardinal-glow);
+    }
+
+    .group-identity {
+      width: 158px;
+      min-width: 158px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      border-right: 1px solid rgba(255,255,255,.15);
+      padding: 8px 14px 8px 4px;
+    }
+
+    .group-identity h2 {
+      margin: 0;
+      color: #fff;
+      font-size: 15px;
+      line-height: 1.25;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 5px #000, 0 0 12px rgba(255,255,255,.24);
+    }
+
+    .group-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100px;
+      height: 82px;
+      font-size: 53px;
+      line-height: 1;
+      filter: drop-shadow(0 8px 4px rgba(0,0,0,.75))
+              drop-shadow(0 0 12px rgba(220,20,55,.34));
+      transform: perspective(300px) rotateY(-10deg);
+      animation: artFloat 5s ease-in-out infinite;
+    }
+
+    .group-art::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 68px;
+      height: 13px;
+      bottom: 4px;
+      border-radius: 50%;
+      background: rgba(0,0,0,.72);
+      filter: blur(5px);
+      transform: rotateX(65deg);
+    }
+
+    .roots .group-art { text-shadow: 3px 5px 0 #55200f, 6px 9px 12px #000; }
+    .follow .group-art { text-shadow: 3px 4px 0 #7b101f, 6px 8px 10px #000; }
+    .explain .group-art { text-shadow: 3px 4px 0 #777, 6px 8px 10px #000; }
+    .after .group-art { text-shadow: 3px 4px 0 #7b101f, 6px 8px 10px #000; }
+
+    @keyframes artFloat {
+      0%, 100% { transform: perspective(300px) rotateY(-10deg) translateY(0); }
+      50% { transform: perspective(300px) rotateY(8deg) translateY(-5px); }
+    }
+
+    .group-buttons {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9px;
+      padding: 2px 0;
+    }
+
+    .sidebar button {
+      width: 100%;
+      background: linear-gradient(110deg, rgba(255,255,255,.075), rgba(200,16,46,.12));
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.58);
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      border-radius: 7px;
+      transition: transform .2s ease, background .2s ease, box-shadow .2s ease, border-color .2s ease;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .sidebar button:hover {
+      transform: translateX(4px);
+      background: linear-gradient(100deg, #a80e28, #d7193f);
+      border-color: #fff;
+      box-shadow: 0 0 15px rgba(220,20,55,.48), inset 0 1px 0 rgba(255,255,255,.2);
+    }
+
+    .message-box {
+      display: none;
+      position: absolute;
+      left: 810px;
+      top: 0;
+      width: min(700px, calc(100% - 835px));
+      max-height: 80vh;
+      overflow-y: auto;
+      background: #fff;
+      color: #333;
+      border-radius: 10px;
+      padding: 7px;
+      box-shadow: 0 0 28px rgba(200,16,46,.28), 0 12px 35px rgba(0,0,0,.55);
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(-20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+
+    .controls button {
+      background-color: #e0e0e0;
+      color: #222;
+      border: none;
+      padding: 6px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .message-content {
+      white-space: pre-wrap;
+      font-size: 16px;
+      color: #333;
+      padding: 5px;
+    }
+
+    @media (max-width: 1100px) {
+      .container { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .message-box {
+        position: relative;
+        left: auto;
+        top: auto !important;
+        width: 100%;
+        max-width: 760px;
+        max-height: 60vh;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 18px; }
+      .container { padding: 12px; gap: 14px; }
+      .button-group { gap: 10px; padding: 13px; }
+      .group-identity { width: 105px; min-width: 105px; padding-right: 9px; }
+      .group-identity h2 { font-size: 11px; letter-spacing: .8px; }
+      .group-art { width: 75px; height: 65px; font-size: 39px; }
+      .sidebar button { font-size: 12px; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ATENDIMENTO COMERCIAL GN</h1>
+  </header>
+
+  <div class="container">
+    <div class="sidebar">
+      <section class="button-group roots">
+        <div class="group-identity">
+          <div class="group-art" aria-hidden="true">🌳</div>
+          <h2>Raiz</h2>
+        </div>
+        <div class="group-buttons">
+          <button onclick="showMessage(0, this)">Saudação + Planos</button>
+          <button onclick="showMessage(1, this)">Detalhes</button>
+          <button onclick="showMessage(2, this)">Oferta 1</button>
+          <button onclick="showMessage(3, this)">Oferta 2</button>
+          <button onclick="showMessage(4, this)">Oferta 3</button>
+          <button onclick="showMessage(5, this)">Portabilidade</button>
+          <button onclick="showMessage(12, this)">Confirmação do Plano</button>
+          <button onclick="showMessage(17, this)">Coleta de Dados</button>
+          <button onclick="showMessage(18, this)">Alinhamento</button>
+          <button onclick="showMessage(19, this)">Agendamento p/ Amanhã</button>
+          <button onclick="showMessage(20, this)">Agendamento para 48h</button>
+          <button onclick="showMessage(21, this)">Jornada DC</button>
+        </div>
+      </section>
+      <section class="button-group follow">
+        <div class="group-identity">
+          <div class="group-art" aria-hidden="true">🔁</div>
+          <h2>Follow Up</h2>
+        </div>
+        <div class="group-buttons">
+          <button onclick="showMessage(6, this)">Cliente demorando</button>
+          <button onclick="showMessage(7, this)">Follow up</button>
+          <button onclick="showMessage(8, this)">Follow up 2</button>
+          <button onclick="showMessage(9, this)">Follow up 3</button>
+          <button onclick="showMessage(10, this)">Follow up 4</button>
+          <button onclick="showMessage(11, this)">Follow Pós Plano</button>
+        </div>
+      </section>
+      <section class="button-group explain">
+        <div class="group-identity">
+          <div class="group-art" aria-hidden="true">📖</div>
+          <h2>Explicações</h2>
+        </div>
+        <div class="group-buttons">
+          <button onclick="showMessage(13, this)">Vencimento da Fatura</button>
+          <button onclick="showMessage(14, this)">Fidelidade Explicação</button>
+          <button onclick="showMessage(15, this)">Horário Marcado</button>
+          <button onclick="showMessage(16, this)">Sem Viabilidade</button>
+        </div>
+      </section>
+      <section class="button-group after">
+        <div class="group-identity">
+          <div class="group-art" aria-hidden="true">🎁</div>
+          <h2>Pós Venda</h2>
+        </div>
+        <div class="group-buttons">
+          <button onclick="showMessage(22, this)">Lembrete</button>
+          <button onclick="showMessage(23, this)">Pós Venda</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="message-box" id="messageBox">
+      <div class="controls">
+        <button onclick="copyText()">Copiar</button>
+        <button onclick="closeBox()">Fechar</button>
+      </div>
+      <div class="message-content" id="messageContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const messages = [
+      `Olá, Sr(a). ,tudo bem ? 
+Segue abaixo os planos disponíveis em sua região:`,
+
+      `💙 Com a Guaratibanet, você tem internet 100% fibra óptica, suporte remoto especializado e roteador de alta potência!
+
+✅ Roteador de Alta Potência (em comodato).
+📋 Fidelidade de 12 meses.
+💳 Ativação: R$ 60, pagos ao técnico no dia da instalação (até 3x no cartão).
+📅 Primeira fatura proporcional aos dias utilizados; depois, valor integral do plano.
+
+🎁 \*ROTEADOR EXTRA POR APENAS 29,90 MENSAIS\*`,
+
+      `*🚀 Pronto!* Acima enviei nossos planos disponíveis em sua região.
+
+💡 Se eu pudesse fazer uma recomendação, indicaria o plano *XXMB por R$XX*, pois é uma das opções com melhor custo-benefício e uma das mais contratadas pelos nossos clientes.
+
+*Essa opção faz sentido para você ou prefere que eu indique outra mais adequada ao que precisa?*`,
+
+      `*😊 Pronto!* Acima enviei nossos planos disponíveis em sua região.
+
+Minha recomendação inicial seria o plano *XXMB por R$XX*, pois é uma das opções mais escolhidas pelos nossos clientes.
+
+*Agora me diz: na hora de escolher, o que pesa mais para você: PREÇO ou VELOCIDADE?*`,
+
+      `*😊 Enviado!* Acima estão nossos planos disponíveis em sua região.
+
+Minha primeira indicação seria o plano *XXMB por R$XX*, por ser uma das opções com melhor custo-benefício.
+
+*Só para eu te indicar a opção certa:* a internet é mais para uso COMUM ou seria para Trabalho, Jogos Online ou Assistir Streaming ?`,
+
+      `🎁 \*Olha, tem uma forma de você economizar ainda mais na instalação...\*
+
+Se estiver vindo de outra operadora, podemos liberar a **isenção da taxa de instalação**.&#x20;
+
+É simples: basta nos enviar uma Foto ou Print da sua última fatura e do comprovante de pagamento, ambos em seu nome.
+
+É rapidinho e você economiza R$ 60!`,
+
+      `Conseguiu dar uma olhada em nossos planos ? Caso tenha ficado alguma dúvida ou queira que eu te indique o melhor plano para o seu consumo, é só me falar, ok ? 
+
+Nossa promoção está imperdível e com um desconto que não encontrará em nenhum outro lugar, mas é por tempo limitado, então não deixe de aproveitar ! 😊`,
+
+      `Olá, tudo bem ? 
+
+Por gentileza, consegue nos tirar uma dúvida para melhorarmos nossas ofertas... ?
+
+Dos planos que te apresentei, qual chamou mais sua atenção até agora: o que entrega mais velocidade ou o que oferece o melhor custo-benefício?`,
+
+      `Percebi que você analisou os planos mas acabou não me dizendo qual deles ficou mais próximo do que você procura.
+
+Foi o valor, os benefícios inclusos ou a velocidade que te deixou em dúvida?`,
+
+      `Fiquei com uma dúvida depois de te enviar os planos...
+
+O que pesou mais para você até agora: o valor da mensalidade, os benefícios inclusos ou a velocidade da internet?
+
+Dependendo da sua resposta, consigo te indicar qual das opções faz mais sentido para o seu perfil.`,
+
+      `Estou organizando e finalizando alguns atendimento e notei que você ainda não definiu qual plano gostaria.
+
+Antes que eu atualize seu atendimento, queria saber: algum dos planos que te apresentei faz sentido para o que você procura hoje?`,
+
+      `Oi...
+
+Vi aqui que você já havia demonstrado interesse em seguir com o plano escolhido, mas acabamos não concluindo as próximas etapas.
+
+Ficou pendente alguma dúvida ou foi apenas a correria do dia a dia? 😊`,
+
+      `Perfeito! Então sua escolha será o plano de XXMB + XX por R$ XX,XX com fidelidade. Correto ? 
+Só confirma aqui pra gente, por gentileza😊`,
+
+      `📅 **Como funciona o vencimento da sua fatura?**
+
+Sua primeira fatura poderá vir com um valor proporcional, calculado de acordo com a quantidade de dias entre a ativação da sua internet e o primeiro vencimento.
+
+Mas fique tranquilo! Essa diferença acontece somente na primeira cobrança. A partir da segunda fatura, você pagará normalmente o valor integral do plano contratado.
+
+Assim, você já começa a aproveitar sua internet sem surpresas! 😊`,
+
+      `Entendo perfeitamente sua colocação, e até por isso gosto de explicar com clareza: a fidelidade não é algo exclusivo nosso, ela existe em praticamente todas as grandes operadoras do país justamente para garantir condições melhores para o cliente.
+É através dela que é possível negociar benefícios, promoções e descontos para os clientes. 
+
+E reforçando: a qualidade e a entrega do nosso serviço não estão atreladas a isso, prova disso são as avaliações no Google de clientes satisfeitos que continuam conosco até mesmo após o período de fidelidade.`,
+
+      `Não conseguimos agendar horário exato, pois se trata de um serviço externo e imprevistos podem acontecer durante o dia, como trânsito, incidentes ou atrasos em outras visitas.
+
+Para ajudar, podemos agendar em períodos dos dia como: Manhã (9h às 12h), e Tarde (12h às 17h), para dar tempo de se organizar para receber o técnico. Podemos prosseguir dessa forma? 😊`,
+
+      `Poxa, gostaríamos muito de ter você como nosso cliente...
+
+Mas ainda não atendemos seu endereço, esperamos que nossos caminhos se cruzem em breve.
+
+Ah! Caso mude de endereço basta nos contatar para verificar uma nova viabilidade, Ok ? 
+E se conhecer alguém que possa aproveitar nossos serviços, indique a Guaratibanet! 😊
+`,
+
+      `Ótimo! Agora, para realizarmos o seu cadastro e agendamento, basta nos enviar os seguintes dados, por favor:
+
+- \*Foto do RG ou CNH (frente e verso) legível.\*
+- \*Selfie segurando o documento ao lado do rosto.\*
+- Nome completo:
+- CPF:
+- Data de nascimento:
+- Endereço completo (rua, número e CEP):
+- Ponto de referência:
+- E-mail:
+- Contato para ligação:
+- Segundo contato:
+- Vencimento da fatura (05, 10, 15, 20 ou 25):`,
+
+      `💙 Antes de confirmarmos sua instalação, precisamos alinhar dois detalhes importantes:
+
+📋 **Presença do titular:** é necessária durante a instalação para assinar o contrato.
+
+💳 **Taxa de ativação:** o pagamento de R$ 60,00 é feito diretamente ao técnico, podendo ser em dinheiro, Pix ou cartão de crédito em até 3x.
+
+⚠️ A ausência do titular ou a falta do pagamento poderá impedir a conclusão da instalação.
+
+Para deixarmos tudo organizado, qual será sua forma de pagamento: dinheiro, Pix ou cartão?`,
+
+      `Obrigado! Em relação a sua instalação conseguimos um Encaixe para *amanhã em horário Comercial (9h às 18h)* Pode ser ?`,
+
+      `Olha, a data mais próxima que temos aqui é com prazo muito longo, porém conversei com a Supervisão e conseguimos um Encaixe para [DATA] em horário Comercial, pode ser ?`,
+
+      `📅 **Instalação agendada para:** [DIA] (X/X).
+⏰ **Período:** [PERÍODO] (Xh às Xh).
+🔖 **Protocolo:** [X].
+
+Para que tudo ocorra bem no dia da instalação, fique atento a algumas orientações:
+
+📋 **Titular presente:** é indispensável que o titular esteja no local para realizar a assinatura do contrato.
+
+🚪 **Recebimento do técnico:** fique atento à chegada do técnico e certifique-se de que haverá alguém disponível para recebê-lo.
+
+📲 **Atenção ao WhatsApp:** caso o técnico não consiga localizar você no endereço, nossa equipe será avisada para tentarmos contato por aqui.
+
+💳 **Pagamento da ativação:** deverá ser realizado diretamente ao técnico, conforme a forma combinada anteriormente.
+
+Agradecemos por escolher a Guaratibanet!`,
+
+      `⚠️Segue abaixo um conteúdo com as principais coisas que você precisa saber sobre seu Plano, Fatura e Conexão: 
+ATENÇÃO: É importante que assista até o final para evitar dúvidas futuras.`,
+
+      `🗓️ **Sua instalação é hoje!** 💙
+
+Nosso técnico está com sua visita programada. Pedimos que o titular esteja presente no endereço durante o período agendado para receber o técnico e assinar o contrato.
+
+🚪 Lembre-se de realizar o pagamento da taxa ao técnico (caso não seja uma portabilidade).
+
+📲 Fique atento ao WhatsApp! Se surgir algum imprevisto ou o técnico não conseguir localizar você, nossa equipe tentará contato por aqui.
+
+Qualquer dúvida, estamos à disposição! 😊`,
+
+      `Olá, Sr(a). XXXX, tudo bem ? 
+Estou entrando em contato para verificar se ocorreu tudo bem na instalação. Gostaria de deixar alguma reclamação ou elogio para o Técnico ou Empresa ?
+
+Além disso gostaria de reforçar que a sua fatura vence 30 dias após a instalação, e a fatura chegará 10 dias antes do vencimento no e-mail cadastrado, Ok ? 
+Caso queira mudar o vencimento, basta realizar o pagamento da primeira fatura e retornar o contato aqui para solicitar a mudança do vencimento com o setor "Financeiro". 
+
+E qualquer dúvida, problema ou solicitação, o nosso Suporte Remoto funciona 24h todos os dias, não exite em nos mandar mensagem neste mesmo número independente da hora, Ok ?`
+    ];
+
+    function showMessage(index, button) {
+
+  const box = document.getElementById('messageBox');
+  const content = document.getElementById('messageContent');
+  const container = document.querySelector('.container');
+
+  content.textContent = messages[index];
+  box.style.display = 'block';
+
+  requestAnimationFrame(() => {
+
+    // Centro vertical do botão clicado
+    const buttonCenter =
+      button.offsetTop + (button.offsetHeight / 2);
+
+    // Centro vertical da caixa
+    const boxCenter =
+      box.offsetHeight / 2;
+
+    // Alinha centro da caixa com centro do botão
+    let top = buttonCenter - boxCenter;
+
+    // Evita que a caixa ultrapasse o topo
+    if (top < 0) {
+      top = 0;
+    }
+
+    // Evita que a caixa ultrapasse a parte inferior da área verde
+    const maxTop = Math.max(0, container.offsetHeight - box.offsetHeight);
+
+    if (top > maxTop) {
+      top = maxTop;
+    }
+
+    box.style.top = top + 'px';
+  });
+}
+
+function closeBox() {
+  const box = document.getElementById('messageBox');
+  box.style.display = 'none';
+}
+
+function copyText() {
+  const text = document.getElementById('messageContent').textContent;
+
+  navigator.clipboard.writeText(text).then(() => {
+    alert("Texto copiado com sucesso!");
+  });
+}
+  </script>
+</body>
+</html>
